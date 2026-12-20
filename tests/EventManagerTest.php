@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 use function array_keys;
+use function array_values;
 
 class EventManagerTest extends TestCase
 {
@@ -62,6 +63,17 @@ class EventManagerTest extends TestCase
         self::assertTrue($this->eventManager->hasListeners(self::PRE_BAR));
         $this->eventManager->removeEventListener(['preBar'], $this);
         self::assertFalse($this->eventManager->hasListeners(self::PRE_BAR));
+    }
+
+    public function testRemovingLastListenerDropsOnlyTheEmptyEvent(): void
+    {
+        $other = new TestEventSubscriber();
+        $this->eventManager->addEventListener(['preFoo', 'postFoo'], $this);
+        $this->eventManager->addEventListener('postFoo', $other);
+        $this->eventManager->removeEventListener(['preFoo', 'postFoo', 'unknown'], $this);
+
+        self::assertSame(['postFoo'], array_keys($this->eventManager->getAllListeners()));
+        self::assertSame([$other], array_values($this->eventManager->getListeners('postFoo')));
     }
 
     public function testAddEventSubscriber(): void

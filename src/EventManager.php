@@ -74,6 +74,11 @@ class EventManager implements EventManagerInterface
 
         foreach ((array) $events as $event) {
             unset($this->listeners[$event][$oid]);
+            if (! empty($this->listeners[$event])) {
+                continue;
+            }
+
+            unset($this->listeners[$event]);
         }
     }
 
